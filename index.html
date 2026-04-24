@@ -41,7 +41,8 @@
   --inset-hi:    inset 0 1px 0 #ffffff08;
   --btn-text:    #0a0600;
   --solar-hover: #f0c660;
-  --add-btn-bg:  var(--solar);
+  --svg-grid:      #1e2d46;
+  --svg-grid-soft: #1e2d4670;
 }
 
 /* ── LIGHT — warm solar daylight ───────────────── */
@@ -78,7 +79,8 @@
   --inset-hi:    inset 0 1px 0 #ffffffb0;
   --btn-text:    #ffffff;
   --solar-hover: #8a5208;
-  --add-btn-bg:  var(--solar);
+  --svg-grid:      #c8b8a0;
+  --svg-grid-soft: #c8b8a070;
 } }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -113,15 +115,6 @@ body::after {
   z-index: 0;
 }
 
-/* ── SVG THEME VARS ──────────────────────────────── */
-:root {
-  --svg-grid:      #1e2d46;
-  --svg-grid-soft: #1e2d4670;
-}
-@media (prefers-color-scheme: light) { :root {
-  --svg-grid:      #c8b8a0;
-  --svg-grid-soft: #c8b8a070;
-} }
 
 
 .app {
@@ -589,7 +582,8 @@ const TYPE_META = {
   suffizienz: { label:"Suffizienz", color:"var(--purple)", bg:"var(--purple-bg)" },
 };
 
-// ── THEME TOGGLE ──────────────────────────────────
+// ── COLOR-MIX HELPER ──────────────────────────────
+const cm = (c, a) => `color-mix(in srgb, ${c} ${a}%, transparent)`;
 
 const MAX_DECK = 6;
 let deck = [];
@@ -642,7 +636,6 @@ function computeScores() {
 
   const warnings = [];
   const allVarE = hasErzeugung && eCards.every(c => c.variabel);
-  const cm = (c, a) => `color-mix(in srgb, ${c} ${a}%, transparent)`;
   if (allVarE && !hasSpeicher)
     warnings.push({ icon:"⚠️", text:"Nur variable Erzeuger ohne Speicher – Dunkelflauten-Risiko! Bis 2030 werden 50–100 GW Speicher benötigt.", color:"var(--solar)",  bg:"var(--solar-bg)",  bc:cm("var(--solar)",30)  });
   if (cards.find(c => c.id === 'gas') && !cards.some(c => c.id !== 'gas' && c.type === 'erzeugung'))
@@ -712,7 +705,7 @@ function render() {
     if (i < deck.length) {
       const card = CARDS.find(c => c.id === deck[i]);
       const tm = TYPE_META[card.type];
-      slotsHtml += `<div class="deck-slot filled" style="background:${tm.bg}; border-color:${tm.color}50;" onclick="removeFromDeck('${card.id}')">
+      slotsHtml += `<div class="deck-slot filled" style="background:${tm.bg}; border-color:${cm(tm.color, 50)};" onclick="removeFromDeck('${card.id}')">
         <span class="slot-remove">×</span>
         <span class="slot-icon">${card.icon}</span>
         <span class="slot-name">${card.name}</span>
@@ -743,7 +736,7 @@ function render() {
     cardsHtml += `
       <div class="cat-header">
         <div class="cat-line"></div>
-        <div class="cat-badge" style="color:${tm.color}; background:${tm.bg}; border-color:${tm.color}30;">${sec.label}</div>
+        <div class="cat-badge" style="color:${tm.color}; background:${tm.bg}; border-color:${cm(tm.color, 30)};">${sec.label}</div>
         <div class="cat-line"></div>
       </div>
       <div class="card-grid">`;
@@ -788,7 +781,7 @@ function render() {
         <div class="card-inner">
           <div class="card-top">
             <span class="card-icon">${card.icon}</span>
-            <span class="card-badge" style="color:${tm2.color}; background:${tm2.bg}; border-color:${tm2.color}30;">${tm2.label}</span>
+            <span class="card-badge" style="color:${tm2.color}; background:${tm2.bg}; border-color:${cm(tm2.color, 30)};">${tm2.label}</span>
           </div>
           <div class="card-name">${card.name}</div>
           <div class="card-subtitle">${card.leistung}${card.lcoe_min > 0 ? ' · '+card.lcoe_min+'–'+card.lcoe_max+' '+card.lcoe_unit : ''}</div>
