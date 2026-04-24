@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+/* ── DARK (default) ─────────────────────────────── */
 :root {
   --bg:        #070b13;
   --surf1:     #0c1220;
@@ -19,12 +20,12 @@
   --text-dim:  #6a8bab;
   --text-muted:#334f6a;
 
-  --solar:  #e9b84a;
-  --wind:   #48c9e0;
-  --growth: #45d48c;
-  --heat:   #f07848;
-  --purple: #9d7eef;
-  --red:    #f06464;
+  --solar:     #e9b84a;
+  --wind:      #48c9e0;
+  --growth:    #45d48c;
+  --heat:      #f07848;
+  --purple:    #9d7eef;
+  --red:       #f06464;
 
   --solar-bg:  #1c1508;
   --wind-bg:   #051520;
@@ -32,7 +33,53 @@
   --heat-bg:   #1c0d04;
   --purple-bg: #130d22;
   --red-bg:    #1a0808;
+
+  --dot-color:   #1d2e4640;
+  --glow-color:  #0d3a2820;
+  --panel-shadow: 0 4px 40px #00000060;
+  --card-shadow:  0 8px 32px #00000050;
+  --inset-hi:    inset 0 1px 0 #ffffff08;
+  --btn-text:    #0a0600;
+  --solar-hover: #f0c660;
+  --add-btn-bg:  var(--solar);
 }
+
+/* ── LIGHT — warm solar daylight ───────────────── */
+@media (prefers-color-scheme: light) { :root {
+  --bg:        #f5efe4;
+  --surf1:     #fdfaf4;
+  --surf2:     #f0e8d8;
+  --surf3:     #e6dcc8;
+  --surf4:     #d8ccb8;
+  --border:    #ddd0bc;
+  --border2:   #c4b49c;
+  --text:      #18120a;
+  --text-dim:  #5a4a36;
+  --text-muted:#8a7a68;
+
+  --solar:     #a86810;
+  --wind:      #146e82;
+  --growth:    #1a7a48;
+  --heat:      #b84010;
+  --purple:    #5a3aaa;
+  --red:       #b02020;
+
+  --solar-bg:  #fcefd8;
+  --wind-bg:   #d8eef4;
+  --growth-bg: #d4f0e2;
+  --heat-bg:   #fce4d4;
+  --purple-bg: #eadcf8;
+  --red-bg:    #fce0dc;
+
+  --dot-color:   #a89478a0;
+  --glow-color:  #e8980830;
+  --panel-shadow: 0 2px 24px #a8886840, 0 1px 4px #a8886820;
+  --card-shadow:  0 4px 20px #a0886030, 0 1px 4px #a0886018;
+  --inset-hi:    inset 0 1px 0 #ffffffb0;
+  --btn-text:    #ffffff;
+  --solar-hover: #8a5208;
+  --add-btn-bg:  var(--solar);
+} }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -42,13 +89,14 @@ body {
   color: var(--text);
   min-height: 100vh;
   overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
 }
 
 /* dot-grid background */
 body::before {
   content: '';
   position: fixed; inset: 0;
-  background-image: radial-gradient(circle, #1d2e4640 1px, transparent 1px);
+  background-image: radial-gradient(circle, var(--dot-color) 1px, transparent 1px);
   background-size: 28px 28px;
   pointer-events: none;
   z-index: 0;
@@ -60,10 +108,21 @@ body::after {
   position: fixed;
   top: -120px; left: 50%; transform: translateX(-50%);
   width: 600px; height: 400px;
-  background: radial-gradient(ellipse, #0d3a2820 0%, transparent 70%);
+  background: radial-gradient(ellipse, var(--glow-color) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
+
+/* ── SVG THEME VARS ──────────────────────────────── */
+:root {
+  --svg-grid:      #1e2d46;
+  --svg-grid-soft: #1e2d4670;
+}
+@media (prefers-color-scheme: light) { :root {
+  --svg-grid:      #c8b8a0;
+  --svg-grid-soft: #c8b8a070;
+} }
+
 
 .app {
   position: relative; z-index: 1;
@@ -126,7 +185,7 @@ body::after {
   gap: 20px;
   align-items: center;
   backdrop-filter: blur(16px);
-  box-shadow: 0 4px 40px #00000060, inset 0 1px 0 #ffffff08;
+  box-shadow: var(--panel-shadow), var(--inset-hi);
 }
 
 /* trilemma radar */
@@ -227,7 +286,7 @@ body::after {
 .slot-remove {
   position: absolute; top: 3px; right: 3px;
   width: 14px; height: 14px;
-  background: #00000080;
+  background: color-mix(in srgb, var(--text) 15%, transparent);
   border-radius: 50%;
   font-size: 9px; color: var(--text-dim);
   display: none; align-items: center; justify-content: center;
@@ -284,7 +343,7 @@ body::after {
 .tech-card:hover:not(.in-deck) {
   border-color: var(--border2);
   transform: translateY(-2px);
-  box-shadow: 0 8px 32px #00000050;
+  box-shadow: var(--card-shadow);
 }
 .tech-card.in-deck { opacity: 0.25; cursor: default; pointer-events: none; }
 .tech-card.expanded { grid-column: 1 / -1; }
@@ -345,14 +404,14 @@ body::after {
 .add-btn {
   width: 100%; padding: 12px;
   background: var(--solar);
-  color: #0a0600;
+  color: var(--btn-text);
   border: none; border-radius: 8px;
   font-size: 13px; font-weight: 700;
   cursor: pointer; font-family: 'Space Grotesk', sans-serif;
   transition: all 0.15s;
   letter-spacing: 0.3px;
 }
-.add-btn:hover:not(:disabled) { background: #f0c660; transform: translateY(-1px); }
+.add-btn:hover:not(:disabled) { background: var(--solar-hover); transform: translateY(-1px); }
 .add-btn:disabled {
   background: var(--surf3); color: var(--text-muted); cursor: default; transform: none;
 }
@@ -524,11 +583,13 @@ const CARDS = [
 ];
 
 const TYPE_META = {
-  erzeugung:  { label:"Erzeugung",  color:"#e9b84a", bg:"#1c1508" },
-  speicher:   { label:"Speicher",   color:"#48c9e0", bg:"#051520" },
-  waerme:     { label:"Wärme",      color:"#f07848", bg:"#1c0d04" },
-  suffizienz: { label:"Suffizienz", color:"#9d7eef", bg:"#130d22" },
+  erzeugung:  { label:"Erzeugung",  color:"var(--solar)",  bg:"var(--solar-bg)"  },
+  speicher:   { label:"Speicher",   color:"var(--wind)",   bg:"var(--wind-bg)"   },
+  waerme:     { label:"Wärme",      color:"var(--heat)",   bg:"var(--heat-bg)"   },
+  suffizienz: { label:"Suffizienz", color:"var(--purple)", bg:"var(--purple-bg)" },
 };
+
+// ── THEME TOGGLE ──────────────────────────────────
 
 const MAX_DECK = 6;
 let deck = [];
@@ -581,16 +642,17 @@ function computeScores() {
 
   const warnings = [];
   const allVarE = hasErzeugung && eCards.every(c => c.variabel);
+  const cm = (c, a) => `color-mix(in srgb, ${c} ${a}%, transparent)`;
   if (allVarE && !hasSpeicher)
-    warnings.push({ icon:"⚠️", text:"Nur variable Erzeuger ohne Speicher – Dunkelflauten-Risiko! Bis 2030 werden 50–100 GW Speicher benötigt.", color:"#e9b84a", bg:"#1c1508", bc:"#e9b84a30" });
+    warnings.push({ icon:"⚠️", text:"Nur variable Erzeuger ohne Speicher – Dunkelflauten-Risiko! Bis 2030 werden 50–100 GW Speicher benötigt.", color:"var(--solar)",  bg:"var(--solar-bg)",  bc:cm("var(--solar)",30)  });
   if (cards.find(c => c.id === 'gas') && !cards.some(c => c.id !== 'gas' && c.type === 'erzeugung'))
-    warnings.push({ icon:"🔥", text:"Nur fossile Erzeugung – hohe CO₂-Emissionen (~490 g/kWh). Risiko eines fossilen Lock-In.", color:"#f06464", bg:"#1a0808", bc:"#f0646430" });
+    warnings.push({ icon:"🔥", text:"Nur fossile Erzeugung – hohe CO₂-Emissionen (~490 g/kWh). Risiko eines fossilen Lock-In.", color:"var(--red)",    bg:"var(--red-bg)",    bc:cm("var(--red)",30)    });
   if (!cards.some(c => c.type === 'waerme') && n >= 3)
-    warnings.push({ icon:"💡", text:"Keine Wärmetechnologie – Wärme macht >50% des Energieverbrauchs aus. Die Wärmewende ist die größte ungelöste Aufgabe.", color:"#48c9e0", bg:"#051520", bc:"#48c9e030" });
+    warnings.push({ icon:"💡", text:"Keine Wärmetechnologie – Wärme macht >50% des Energieverbrauchs aus. Die Wärmewende ist die größte ungelöste Aufgabe.", color:"var(--wind)",   bg:"var(--wind-bg)",   bc:cm("var(--wind)",30)   });
   if (types.length >= 3 && hasSpeicher && hasVariable)
-    warnings.push({ icon:"🌱", text:"Diverser Mix mit Speicherabsicherung – auf dem Weg zum 80%-EE-Ziel 2030!", color:"#45d48c", bg:"#051a10", bc:"#45d48c30" });
+    warnings.push({ icon:"🌱", text:"Diverser Mix mit Speicherabsicherung – auf dem Weg zum 80%-EE-Ziel 2030!", color:"var(--growth)", bg:"var(--growth-bg)", bc:cm("var(--growth)",30) });
   if (cards.some(c => c.id === 'suffizienz'))
-    warnings.push({ icon:"♻️", text:"Suffizienz im Mix! Die sauberste Energie ist die, die gar nicht erst verbraucht wird.", color:"#9d7eef", bg:"#130d22", bc:"#9d7eef30" });
+    warnings.push({ icon:"♻️", text:"Suffizienz im Mix! Die sauberste Energie ist die, die gar nicht erst verbraucht wird.", color:"var(--purple)", bg:"var(--purple-bg)", bc:cm("var(--purple)",30) });
 
   return { total, nachhaltigkeit:nach, stabilitaet:stab, wirtschaftlichkeit:wirt, warnings };
 }
@@ -601,40 +663,39 @@ function trilemmaPoint(score, vx, vy, cx, cy) {
   return [cx + t * (vx - cx), cy + t * (vy - cy)];
 }
 function buildTrilemma(n, s, w) {
-  // Equilateral triangle: top=Nachhaltigkeit, bottom-right=Stabilität, bottom-left=Wirtschaftlichkeit
   const cx = 60, cy = 63;
   const vN = [60, 10], vS = [108, 93], vW = [12, 93];
   const pN = trilemmaPoint(n, vN[0], vN[1], cx, cy);
   const pS = trilemmaPoint(s, vS[0], vS[1], cx, cy);
   const pW = trilemmaPoint(w, vW[0], vW[1], cx, cy);
-  const polyPoints = `${pN[0].toFixed(1)},${pN[1].toFixed(1)} ${pS[0].toFixed(1)},${pS[1].toFixed(1)} ${pW[0].toFixed(1)},${pW[1].toFixed(1)}`;
+  const pp = `${pN[0].toFixed(1)},${pN[1].toFixed(1)} ${pS[0].toFixed(1)},${pS[1].toFixed(1)} ${pW[0].toFixed(1)},${pW[1].toFixed(1)}`;
   const hasData = n > 0 || s > 0 || w > 0;
   return `
 <svg viewBox="0 0 120 104" width="106" height="92" style="display:block;">
-  <polygon points="60,10 108,93 12,93" fill="none" stroke="#1e2d46" stroke-width="1.2"/>
-  <polygon points="60,37 84,56 36,56" fill="none" stroke="#1e2d4680" stroke-width="0.6" stroke-dasharray="3,3"/>
-  <line x1="${cx}" y1="${cy}" x2="60" y2="10" stroke="#1e2d4680" stroke-width="0.6"/>
-  <line x1="${cx}" y1="${cy}" x2="108" y2="93" stroke="#1e2d4680" stroke-width="0.6"/>
-  <line x1="${cx}" y1="${cy}" x2="12" y2="93" stroke="#1e2d4680" stroke-width="0.6"/>
+  <polygon points="60,10 108,93 12,93" fill="none" style="stroke:var(--svg-grid);" stroke-width="1.2"/>
+  <polygon points="60,37 84,56 36,56" fill="none" style="stroke:var(--svg-grid-soft);" stroke-width="0.6" stroke-dasharray="3,3"/>
+  <line x1="${cx}" y1="${cy}" x2="60" y2="10" style="stroke:var(--svg-grid-soft);" stroke-width="0.6"/>
+  <line x1="${cx}" y1="${cy}" x2="108" y2="93" style="stroke:var(--svg-grid-soft);" stroke-width="0.6"/>
+  <line x1="${cx}" y1="${cy}" x2="12" y2="93" style="stroke:var(--svg-grid-soft);" stroke-width="0.6"/>
   ${hasData ? `
-  <polygon points="${polyPoints}" fill="#45d48c14" stroke="#45d48c" stroke-width="1.5" stroke-linejoin="round"/>
-  <circle cx="${pN[0].toFixed(1)}" cy="${pN[1].toFixed(1)}" r="2.5" fill="#45d48c"/>
-  <circle cx="${pS[0].toFixed(1)}" cy="${pS[1].toFixed(1)}" r="2.5" fill="#48c9e0"/>
-  <circle cx="${pW[0].toFixed(1)}" cy="${pW[1].toFixed(1)}" r="2.5" fill="#e9b84a"/>
+  <polygon points="${pp}" style="fill:color-mix(in srgb,var(--growth) 12%,transparent);stroke:var(--growth);" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="${pN[0].toFixed(1)}" cy="${pN[1].toFixed(1)}" r="2.5" style="fill:var(--growth);"/>
+  <circle cx="${pS[0].toFixed(1)}" cy="${pS[1].toFixed(1)}" r="2.5" style="fill:var(--wind);"/>
+  <circle cx="${pW[0].toFixed(1)}" cy="${pW[1].toFixed(1)}" r="2.5" style="fill:var(--solar);"/>
   ` : ''}
-  <circle cx="60" cy="10" r="2" fill="#1e2d46" stroke="#45d48c" stroke-width="1.2"/>
-  <circle cx="108" cy="93" r="2" fill="#1e2d46" stroke="#48c9e0" stroke-width="1.2"/>
-  <circle cx="12" cy="93" r="2" fill="#1e2d46" stroke="#e9b84a" stroke-width="1.2"/>
+  <circle cx="60" cy="10" r="2" style="fill:var(--surf1);stroke:var(--growth);" stroke-width="1.2"/>
+  <circle cx="108" cy="93" r="2" style="fill:var(--surf1);stroke:var(--wind);" stroke-width="1.2"/>
+  <circle cx="12" cy="93" r="2" style="fill:var(--surf1);stroke:var(--solar);" stroke-width="1.2"/>
 </svg>`;
 }
 
 /* ── CO2 CHIP PARAMS ─────────────────────────────── */
 function co2Params(co2) {
-  if (co2 < 0)   return { label:`${Math.abs(co2)} g gespart`, color:"#45d48c", bg:"#051a10" };
-  if (co2 === 0) return { label:"0 g direkt",                 color:"#45d48c", bg:"#051a10" };
-  if (co2 < 50)  return { label:`${co2} g`,                  color:"#45d48c", bg:"#051a10" };
-  if (co2 < 250) return { label:`${co2} g`,                  color:"#e9b84a", bg:"#1c1508" };
-  return               { label:`${co2} g`,                   color:"#f06464", bg:"#1a0808" };
+  if (co2 < 0)   return { label:`${Math.abs(co2)} g gespart`, color:"var(--growth)", bg:"var(--growth-bg)" };
+  if (co2 === 0) return { label:"0 g direkt",                 color:"var(--growth)", bg:"var(--growth-bg)" };
+  if (co2 < 50)  return { label:`${co2} g`,                  color:"var(--growth)", bg:"var(--growth-bg)" };
+  if (co2 < 250) return { label:`${co2} g`,                  color:"var(--solar)",  bg:"var(--solar-bg)"  };
+  return               { label:`${co2} g`,                   color:"var(--red)",    bg:"var(--red-bg)"    };
 }
 
 /* ── RENDER ──────────────────────────────────────── */
@@ -642,7 +703,7 @@ function render() {
   const scores = computeScores();
   const app = document.getElementById('app');
 
-  const totalColor = scores.total >= 70 ? '#45d48c' : scores.total >= 40 ? '#e9b84a' : '#f06464';
+  const totalColor = scores.total >= 70 ? 'var(--growth)' : scores.total >= 40 ? 'var(--solar)' : 'var(--red)';
   const triSvg = buildTrilemma(scores.nachhaltigkeit, scores.stabilitaet, scores.wirtschaftlichkeit);
 
   /* Deck slots */
@@ -733,9 +794,9 @@ function render() {
           <div class="card-subtitle">${card.leistung}${card.lcoe_min > 0 ? ' · '+card.lcoe_min+'–'+card.lcoe_max+' '+card.lcoe_unit : ''}</div>
           <div class="card-chips">
             <span class="chip" style="background:${co2.bg}; color:${co2.color};">CO₂ ${co2.label}</span>
-            ${card.flexibel ? `<span class="chip" style="background:#051520; color:#48c9e0;">steuerbar</span>` : ''}
-            ${card.variabel ? `<span class="chip" style="background:#13082a; color:#9d7eef;">variabel</span>` : ''}
-            ${card.speicher ? `<span class="chip" style="background:#051520; color:#48c9e0;">Speicher</span>` : ''}
+            ${card.flexibel ? `<span class="chip" style="background:var(--wind-bg); color:var(--wind);">steuerbar</span>` : ''}
+            ${card.variabel ? `<span class="chip" style="background:var(--purple-bg); color:var(--purple);">variabel</span>` : ''}
+            ${card.speicher ? `<span class="chip" style="background:var(--wind-bg); color:var(--wind);">Speicher</span>` : ''}
           </div>
         </div>
         ${detailHtml}
@@ -755,9 +816,9 @@ function render() {
       <div class="trilemma-svg-wrap">
         ${triSvg}
         <div class="tri-labels">
-          <div class="tri-label-row"><span class="tri-dot" style="background:#45d48c;"></span>Nachhaltigkeit</div>
-          <div class="tri-label-row"><span class="tri-dot" style="background:#48c9e0;"></span>Stabilität</div>
-          <div class="tri-label-row"><span class="tri-dot" style="background:#e9b84a;"></span>Wirtschaftlichk.</div>
+          <div class="tri-label-row"><span class="tri-dot" style="background:var(--growth);"></span>Nachhaltigkeit</div>
+          <div class="tri-label-row"><span class="tri-dot" style="background:var(--wind);"></span>Stabilität</div>
+          <div class="tri-label-row"><span class="tri-dot" style="background:var(--solar);"></span>Wirtschaftlichk.</div>
         </div>
       </div>
       <div class="score-right">
@@ -771,18 +832,18 @@ function render() {
         <div class="tri-bars">
           <div class="tri-bar-row">
             <div class="tri-bar-name">Nachh.</div>
-            <div class="tri-track"><div class="tri-fill" style="width:${scores.nachhaltigkeit}%; background:#45d48c;"></div></div>
-            <div class="tri-bar-val" style="color:#45d48c;">${scores.nachhaltigkeit}</div>
+            <div class="tri-track"><div class="tri-fill" style="width:${scores.nachhaltigkeit}%; background:var(--growth);"></div></div>
+            <div class="tri-bar-val" style="color:var(--growth);">${scores.nachhaltigkeit}</div>
           </div>
           <div class="tri-bar-row">
             <div class="tri-bar-name">Stab.</div>
-            <div class="tri-track"><div class="tri-fill" style="width:${scores.stabilitaet}%; background:#48c9e0;"></div></div>
-            <div class="tri-bar-val" style="color:#48c9e0;">${scores.stabilitaet}</div>
+            <div class="tri-track"><div class="tri-fill" style="width:${scores.stabilitaet}%; background:var(--wind);"></div></div>
+            <div class="tri-bar-val" style="color:var(--wind);">${scores.stabilitaet}</div>
           </div>
           <div class="tri-bar-row">
             <div class="tri-bar-name">Wirt.</div>
-            <div class="tri-track"><div class="tri-fill" style="width:${scores.wirtschaftlichkeit}%; background:#e9b84a;"></div></div>
-            <div class="tri-bar-val" style="color:#e9b84a;">${scores.wirtschaftlichkeit}</div>
+            <div class="tri-track"><div class="tri-fill" style="width:${scores.wirtschaftlichkeit}%; background:var(--solar);"></div></div>
+            <div class="tri-bar-val" style="color:var(--solar);">${scores.wirtschaftlichkeit}</div>
           </div>
         </div>
         <div class="deck-count">${deck.length} / ${MAX_DECK} Technologien · Karte tippen zum Entfernen</div>
