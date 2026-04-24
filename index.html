@@ -3,168 +3,398 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Energiewende Deckbuilder</title>
-<meta name="description" content="Baue deinen Energiemix – mit echten Daten aus Forschung und Praxis. Interaktiver Deckbuilder zur Energiewende.">
+<title>Energiewende Baukasten</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0c0c0b;
-  --surface: #161614;
-  --surface2: #1e1e1b;
-  --surface3: #262622;
-  --border: #2e2d28;
-  --border-light: #3a3830;
-  --text: #e8e4d9;
-  --text-dim: #9e9a8b;
-  --text-muted: #5e5b50;
-  --accent: #d4a843;
-  --accent-dim: #a68532;
-  --green: #4ade80;
-  --green-dim: #22c55e;
-  --green-bg: #0f1f14;
-  --red: #f87171;
-  --red-bg: #1f0f0f;
-  --blue: #60a5fa;
-  --blue-bg: #0f141f;
-  --amber: #fbbf24;
-  --amber-bg: #1f1a0f;
-  --purple: #a78bfa;
-  --orange: #fb923c;
+  --bg:        #070b13;
+  --surf1:     #0c1220;
+  --surf2:     #111929;
+  --surf3:     #172135;
+  --surf4:     #1e2d42;
+  --border:    #1d2e46;
+  --border2:   #263d58;
+  --text:      #d8e8f8;
+  --text-dim:  #6a8bab;
+  --text-muted:#334f6a;
+
+  --solar:  #e9b84a;
+  --wind:   #48c9e0;
+  --growth: #45d48c;
+  --heat:   #f07848;
+  --purple: #9d7eef;
+  --red:    #f06464;
+
+  --solar-bg:  #1c1508;
+  --wind-bg:   #051520;
+  --growth-bg: #051a10;
+  --heat-bg:   #1c0d04;
+  --purple-bg: #130d22;
+  --red-bg:    #1a0808;
 }
-* { margin:0; padding:0; box-sizing:border-box; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
 body {
-  font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text);
-  min-height:100vh; overflow-x:hidden;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
 }
+
+/* dot-grid background */
 body::before {
-  content:''; position:fixed; top:0; left:0; width:100%; height:100%;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-  pointer-events:none; z-index:9999;
+  content: '';
+  position: fixed; inset: 0;
+  background-image: radial-gradient(circle, #1d2e4640 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
 }
-.app { max-width:620px; margin:0 auto; padding:0 16px 80px; }
 
-/* Header */
-.header { text-align:center; padding:40px 0 32px; position:relative; }
-.header::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:48px; height:1px; background:var(--accent); }
-.header-label { font-size:10px; letter-spacing:4px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
-.header h1 { font-family:'Fraunces',serif; font-weight:400; font-size:30px; line-height:1.25; }
-.header h1 em { font-style:normal; color:var(--accent); }
-.header-sub { font-size:13px; color:var(--text-dim); margin-top:10px; line-height:1.6; }
+/* radial glow behind header */
+body::after {
+  content: '';
+  position: fixed;
+  top: -120px; left: 50%; transform: translateX(-50%);
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse, #0d3a2820 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
 
-/* Score Panel */
+.app {
+  position: relative; z-index: 1;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 18px 100px;
+}
+
+/* ── HEADER ─────────────────────────────────────── */
+.header {
+  padding: 52px 0 40px;
+  text-align: center;
+  position: relative;
+}
+.header-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 600; letter-spacing: 3.5px;
+  text-transform: uppercase; color: var(--growth);
+  margin-bottom: 18px;
+}
+.header-eyebrow::before, .header-eyebrow::after {
+  content: ''; width: 24px; height: 1px; background: var(--growth); opacity: 0.5;
+}
+.header h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(28px, 6vw, 40px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.header h1 span {
+  display: block;
+  background: linear-gradient(135deg, var(--solar) 0%, var(--growth) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header-sub {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  max-width: 380px;
+  margin-left: auto; margin-right: auto;
+}
+
+/* ── SCORE PANEL ─────────────────────────────────── */
 .score-panel {
-  background:var(--surface); border:1px solid var(--border); border-radius:16px;
-  padding:24px; margin:28px 0 8px; position:sticky; top:8px; z-index:50;
-  backdrop-filter:blur(12px);
+  background: var(--surf1);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  margin: 0 0 10px;
+  position: sticky;
+  top: 10px;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: center;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 40px #00000060, inset 0 1px 0 #ffffff08;
 }
-.score-row { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:16px; }
-.score-main-label { font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:2px; }
-.score-main { font-family:'Fraunces',serif; font-size:44px; font-weight:400; line-height:1; }
-.score-max { font-size:18px; color:var(--text-muted); font-family:'Fraunces',serif; }
-.trilemma-bars { display:flex; gap:12px; }
-.tri-item { flex:1; }
-.tri-label { font-size:10px; color:var(--text-muted); margin-bottom:4px; display:flex; justify-content:space-between; }
-.tri-val { font-weight:700; }
-.tri-track { height:5px; background:var(--surface3); border-radius:3px; overflow:hidden; }
-.tri-fill { height:100%; border-radius:3px; transition:width 0.4s ease; }
 
-/* Deck Slots */
-.deck-area { margin:20px 0; }
-.deck-label { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:10px; }
-.deck-slots { display:flex; gap:8px; }
+/* trilemma radar */
+.trilemma-svg-wrap { flex-shrink: 0; }
+.tri-labels {
+  display: flex; flex-direction: column; gap: 0;
+  margin-top: 4px;
+}
+.tri-label-row {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 9px; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-muted);
+  padding: 3px 0;
+}
+.tri-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+.score-right {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.score-total-row {
+  display: flex; align-items: flex-end; gap: 4px;
+}
+.score-number {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  transition: color 0.4s;
+}
+.score-denom {
+  font-family: 'DM Mono', monospace;
+  font-size: 16px;
+  color: var(--text-muted);
+  padding-bottom: 6px;
+}
+.score-label {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: -8px;
+}
+
+.tri-bars { display: flex; flex-direction: column; gap: 8px; }
+.tri-bar-row { display: grid; grid-template-columns: 80px 1fr 28px; align-items: center; gap: 8px; }
+.tri-bar-name { font-size: 10px; color: var(--text-dim); text-align: right; }
+.tri-track { height: 4px; background: var(--surf3); border-radius: 2px; overflow: hidden; }
+.tri-fill { height: 100%; border-radius: 2px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+.tri-bar-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; font-weight: 500;
+  text-align: right;
+}
+
+.deck-count {
+  font-size: 11px; color: var(--text-muted);
+  font-family: 'DM Mono', monospace;
+  text-align: right;
+}
+
+/* ── DECK AREA ───────────────────────────────────── */
+.deck-section { margin: 20px 0 8px; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.section-eyebrow {
+  font-size: 9px; font-weight: 700; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.deck-slots {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
 .deck-slot {
-  flex:1; height:82px; border-radius:12px; display:flex; align-items:center; justify-content:center;
-  flex-direction:column; transition:all 0.2s; cursor:default; position:relative; overflow:hidden;
+  aspect-ratio: 2/3;
+  border-radius: 10px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  transition: all 0.2s;
 }
-.deck-slot.empty { background:var(--surface); border:2px dashed var(--border); }
-.deck-slot.filled { border:2px solid; cursor:pointer; }
-.deck-slot.filled:hover { transform:scale(1.04); }
-.deck-slot .slot-icon { font-size:24px; }
-.deck-slot .slot-name { font-size:8px; color:var(--text-dim); margin-top:3px; text-align:center; line-height:1.2; padding:0 2px; }
-.deck-slot .slot-remove {
-  position:absolute; top:4px; right:4px; width:16px; height:16px; border-radius:50%;
-  background:rgba(0,0,0,0.6); color:var(--text-dim); font-size:10px;
-  display:none; align-items:center; justify-content:center; line-height:1;
+.deck-slot.empty {
+  background: var(--surf2);
+  border: 1.5px dashed var(--border2);
 }
-.deck-slot.filled:hover .slot-remove { display:flex; }
+.deck-slot.filled {
+  cursor: pointer;
+  border: 1.5px solid;
+}
+.deck-slot.filled:hover { transform: translateY(-3px); filter: brightness(1.15); }
+.slot-icon { font-size: 20px; }
+.slot-name {
+  font-size: 7px; color: var(--text-dim);
+  margin-top: 4px; text-align: center;
+  line-height: 1.2; padding: 0 3px;
+  font-weight: 500;
+}
+.slot-remove {
+  position: absolute; top: 3px; right: 3px;
+  width: 14px; height: 14px;
+  background: #00000080;
+  border-radius: 50%;
+  font-size: 9px; color: var(--text-dim);
+  display: none; align-items: center; justify-content: center;
+}
+.deck-slot.filled:hover .slot-remove { display: flex; }
 
-/* Warnings */
+/* ── WARNINGS ────────────────────────────────────── */
+.warnings-area { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
 .warning {
-  padding:10px 14px; border-radius:10px; font-size:12px; line-height:1.5;
-  margin-bottom:8px; display:flex; align-items:flex-start; gap:8px;
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid;
+  font-size: 12px; line-height: 1.55;
+  animation: fadeSlide 0.25s ease;
 }
-.warning-icon { font-size:14px; flex-shrink:0; margin-top:1px; }
-
-/* Card Grid */
-.section-label {
-  font-size:10px; color:var(--text-muted); text-transform:uppercase;
-  letter-spacing:1.5px; margin:28px 0 12px; display:flex; align-items:center; gap:8px;
+.warn-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
 
-.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+/* ── CATEGORY SECTION ────────────────────────────── */
+.cat-header {
+  display: flex; align-items: center; gap: 10px;
+  margin: 32px 0 12px;
+}
+.cat-line { flex: 1; height: 1px; background: var(--border); }
+.cat-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 10px; border-radius: 4px;
+  border: 1px solid;
+}
+
+/* ── CARD GRID ───────────────────────────────────── */
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 .tech-card {
-  background:var(--surface); border:2px solid var(--border); border-radius:14px;
-  padding:16px; cursor:pointer; transition:all 0.15s; position:relative; overflow:hidden;
+  background: var(--surf1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
 }
-.tech-card:hover:not(.in-deck) { border-color:var(--border-light); transform:translateY(-2px); }
-.tech-card.in-deck { opacity:0.3; cursor:default; pointer-events:none; }
-.tech-card.expanded { grid-column:1 / -1; }
-
-.card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
-.card-icon { font-size:28px; }
-.card-type {
-  font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px;
-  padding:3px 8px; border-radius:4px;
+.tech-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  transition: opacity 0.2s;
 }
-.card-name { font-size:15px; font-weight:600; color:var(--text); margin-bottom:2px; }
-.card-subtitle { font-size:11px; color:var(--text-muted); margin-bottom:10px; line-height:1.4; }
+.tech-card:hover:not(.in-deck) {
+  border-color: var(--border2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px #00000050;
+}
+.tech-card.in-deck { opacity: 0.25; cursor: default; pointer-events: none; }
+.tech-card.expanded { grid-column: 1 / -1; }
 
-.card-stats { display:flex; gap:6px; flex-wrap:wrap; }
-.stat-chip {
-  font-size:10px; padding:4px 8px; border-radius:5px; font-weight:600;
-  display:flex; align-items:center; gap:3px; white-space:nowrap;
+.card-inner { padding: 14px; }
+.card-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 10px;
+}
+.card-icon { font-size: 26px; line-height: 1; }
+.card-badge {
+  font-size: 8px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; padding: 3px 7px; border-radius: 4px; border: 1px solid;
+}
+.card-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px; font-weight: 600;
+  color: var(--text); margin-bottom: 2px;
+  line-height: 1.25;
+}
+.card-subtitle { font-size: 10px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
+
+.card-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+  font-size: 9px; font-weight: 600; padding: 3px 7px;
+  border-radius: 4px; display: flex; align-items: center; gap: 3px;
+  font-family: 'DM Mono', monospace; letter-spacing: 0.3px;
 }
 
-/* Expanded card detail */
-.card-detail { margin-top:14px; border-top:1px solid var(--border); padding-top:14px; }
-.card-desc { font-size:12px; color:var(--text-dim); line-height:1.65; margin-bottom:12px; }
-.card-source { font-size:10px; color:var(--text-muted); font-style:italic; margin-bottom:14px; }
-.card-add-btn {
-  width:100%; padding:12px; background:var(--accent); color:var(--bg);
-  border:none; border-radius:8px; font-size:13px; font-weight:700;
-  cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.15s;
+/* ── EXPANDED DETAIL ─────────────────────────────── */
+.card-detail {
+  border-top: 1px solid var(--border);
+  padding: 16px 14px 14px;
+  animation: fadeSlide 0.2s ease;
 }
-.card-add-btn:hover { background:#e0b44e; }
-.card-add-btn:disabled { background:var(--surface3); color:var(--text-muted); cursor:default; }
+.card-desc {
+  font-size: 12px; color: var(--text-dim); line-height: 1.7;
+  margin-bottom: 14px;
+}
+.data-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6px; margin-bottom: 12px;
+}
+.data-cell {
+  background: var(--surf3);
+  border-radius: 8px; padding: 10px;
+}
+.data-cell-label { font-size: 9px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+.data-cell-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; font-weight: 500; color: var(--text);
+}
+.card-source {
+  font-size: 10px; color: var(--text-muted);
+  font-style: italic; margin-bottom: 12px;
+  padding: 8px; background: var(--surf2); border-radius: 6px;
+}
+.add-btn {
+  width: 100%; padding: 12px;
+  background: var(--solar);
+  color: #0a0600;
+  border: none; border-radius: 8px;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: 'Space Grotesk', sans-serif;
+  transition: all 0.15s;
+  letter-spacing: 0.3px;
+}
+.add-btn:hover:not(:disabled) { background: #f0c660; transform: translateY(-1px); }
+.add-btn:disabled {
+  background: var(--surf3); color: var(--text-muted); cursor: default; transform: none;
+}
 
-/* Modals / Info */
+/* ── INFO BOX ────────────────────────────────────── */
 .info-box {
-  background:var(--surface); border:1px solid var(--border); border-radius:14px;
-  padding:20px; margin:24px 0;
+  background: var(--surf1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  margin: 32px 0 0;
 }
-.info-box h3 { font-family:'Fraunces',serif; font-size:18px; font-weight:400; margin-bottom:8px; }
-.info-box p { font-size:12px; color:var(--text-dim); line-height:1.7; }
-.info-box .src { font-size:10px; color:var(--text-muted); margin-top:8px; font-style:italic; }
+.info-box-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px; font-weight: 600;
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.info-box-title::before {
+  content: '';
+  width: 3px; height: 14px;
+  background: var(--growth); border-radius: 2px; flex-shrink: 0;
+}
+.info-box p { font-size: 12px; color: var(--text-dim); line-height: 1.75; }
+.info-box .src { font-size: 10px; color: var(--text-muted); margin-top: 8px; font-style: italic; }
 
-/* Footer */
-.footer { text-align:center; padding:40px 0 20px; font-size:10px; color:var(--text-muted); line-height:1.8; }
-.footer a { color:var(--accent-dim); text-decoration:none; }
+/* ── FOOTER ──────────────────────────────────────── */
+.footer {
+  text-align: center; padding: 36px 0 16px;
+  font-size: 10px; color: var(--text-muted);
+  line-height: 2;
+  letter-spacing: 0.5px;
+}
+.footer a { color: var(--text-dim); text-decoration: none; }
+.footer a:hover { color: var(--solar); }
 
-/* Animations */
-@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-.fade-up { animation:fadeUp 0.3s ease; }
-
-/* Responsive */
-@media(max-width:480px) {
-  .header h1 { font-size:26px; }
-  .score-main { font-size:36px; }
-  .card-grid { gap:8px; }
-  .tech-card { padding:12px; }
-  .trilemma-bars { gap:8px; }
-  .deck-slot { height:72px; }
+@media (max-width: 480px) {
+  .score-panel { grid-template-columns: 1fr; gap: 14px; }
+  .trilemma-svg-wrap { display: flex; justify-content: center; }
+  .header h1 { font-size: 26px; }
+  .score-number { font-size: 44px; }
+  .deck-slots { grid-template-columns: repeat(6, 1fr); }
 }
 </style>
 </head>
@@ -172,188 +402,135 @@ body::before {
 <div class="app" id="app"></div>
 
 <script>
-// ═══════════════════════════════════════════════════════════════════════════════
-// DATA — all values sourced from:
-//   • Fraunhofer ISE "Stromgestehungskosten Erneuerbare Energien" (Juli 2024)
-//   • IPCC AR5 / AR6 lifecycle GHG emission medians
-//   • Spickzettel Energiewende (Leistungsangaben, Verfügbarkeit, Flexibilität)
-//   • UBA (Umweltbundesamt) Emissionsbilanz erneuerbarer Energien
-// ═══════════════════════════════════════════════════════════════════════════════
-
+/* ═══════════════════════════════════════════════════════════════
+   DATA — sourced from:
+   • Fraunhofer ISE "Stromgestehungskosten" (Juli 2024)
+   • IPCC AR5/AR6 lifecycle GHG emission medians
+   • Spickzettel Energiewende
+   • UBA Emissionsbilanz erneuerbarer Energien
+═══════════════════════════════════════════════════════════════ */
 const CARDS = [
-  // ── ERZEUGUNG ──
-  {
-    id:"pv_dach", name:"PV Dachanlage", icon:"☀️", type:"erzeugung",
-    leistung:"~400 W/Modul", // Spickzettel
-    lcoe_min:4.9, lcoe_max:14.1, lcoe_unit:"ct/kWh", // Fraunhofer ISE 2024
-    co2_lifecycle:26, // IPCC AR5 median, gCO2eq/kWh
-    volllaststunden:"950–1.280 h/a", // Fraunhofer ISE 2024
+  { id:"pv_dach",     name:"PV Dachanlage",       icon:"☀️",  type:"erzeugung",
+    leistung:"~400 W/Modul", lcoe_min:4.9,  lcoe_max:14.1, lcoe_unit:"ct/kWh",
+    co2_lifecycle:26,  volllaststunden:"950–1.280 h/a",
     flexibel:false, variabel:true, speicher:false,
     desc:"Photovoltaikmodule auf Hausdächern. Ein Standardmodul liefert ca. 400 W Leistung. Die Stromgestehungskosten liegen 2024 unter 15 ct/kWh und fallen weiter – PV ist damit eine der günstigsten Stromerzeugungsformen überhaupt.",
     source:"Leistung: Spickzettel; LCOE: Fraunhofer ISE 2024; CO₂: IPCC AR5 Median",
-    // Scoring: low cost, low CO2, but variable & no flexibility
-    score_nachhaltigkeit:95, score_stabilitaet:20, score_wirtschaftlichkeit:90,
-  },
-  {
-    id:"pv_frei", name:"PV Freifläche", icon:"🌤️", type:"erzeugung",
-    leistung:"bis 200 MW/Park",
-    lcoe_min:4.1, lcoe_max:7.2, lcoe_unit:"ct/kWh", // Fraunhofer ISE 2024: günstigste Technologie
-    co2_lifecycle:26, // IPCC AR5
-    volllaststunden:"950–1.280 h/a",
+    score_nachhaltigkeit:95, score_stabilitaet:20, score_wirtschaftlichkeit:90 },
+
+  { id:"pv_frei",     name:"PV Freifläche",        icon:"🌤️", type:"erzeugung",
+    leistung:"bis 200 MW/Park", lcoe_min:4.1, lcoe_max:7.2, lcoe_unit:"ct/kWh",
+    co2_lifecycle:26, volllaststunden:"950–1.280 h/a",
     flexibel:false, variabel:true, speicher:false,
     desc:"Großflächige Solarparks sind 2024 die günstigste Form der Stromerzeugung in Deutschland mit LCOE von 4,1–7,2 ct/kWh. Sie benötigen jedoch Fläche und erzeugen nur tagsüber Strom.",
     source:"LCOE: Fraunhofer ISE 2024; CO₂: IPCC AR5 Median",
-    score_nachhaltigkeit:95, score_stabilitaet:20, score_wirtschaftlichkeit:95,
-  },
-  {
-    id:"wind_on", name:"Wind Onshore", icon:"🌬️", type:"erzeugung",
-    leistung:"bis 5 MW", // Spickzettel
-    lcoe_min:4.1, lcoe_max:10.4, lcoe_unit:"ct/kWh", // Fraunhofer ISE 2024
-    co2_lifecycle:11, // IPCC AR5 median
-    volllaststunden:"1.800–3.200 h/a",
+    score_nachhaltigkeit:95, score_stabilitaet:20, score_wirtschaftlichkeit:95 },
+
+  { id:"wind_on",     name:"Wind Onshore",         icon:"🌬️", type:"erzeugung",
+    leistung:"bis 5 MW", lcoe_min:4.1, lcoe_max:10.4, lcoe_unit:"ct/kWh",
+    co2_lifecycle:11, volllaststunden:"1.800–3.200 h/a",
     flexibel:false, variabel:true, speicher:false,
     desc:"Windturbinen an Land mit bis zu 5 MW Leistung. Zusammen mit Freiflächen-PV die kostengünstigste Erzeugungsform. Erreichbare Volllaststunden hängen stark vom Standort ab – Nord vs. Süd.",
     source:"Leistung: Spickzettel; LCOE: Fraunhofer ISE 2024; CO₂: IPCC AR5 Median",
-    score_nachhaltigkeit:98, score_stabilitaet:30, score_wirtschaftlichkeit:90,
-  },
-  {
-    id:"wind_off", name:"Wind Offshore", icon:"🌊", type:"erzeugung",
-    leistung:"bis 15 MW", // Spickzettel
-    lcoe_min:7.4, lcoe_max:14.4, lcoe_unit:"ct/kWh", // Fraunhofer ISE 2024
-    co2_lifecycle:12, // IPCC AR5 median
-    volllaststunden:"3.200–4.500 h/a",
+    score_nachhaltigkeit:98, score_stabilitaet:30, score_wirtschaftlichkeit:90 },
+
+  { id:"wind_off",    name:"Wind Offshore",        icon:"🌊", type:"erzeugung",
+    leistung:"bis 15 MW", lcoe_min:7.4, lcoe_max:14.4, lcoe_unit:"ct/kWh",
+    co2_lifecycle:12, volllaststunden:"3.200–4.500 h/a",
     flexibel:false, variabel:true, speicher:false,
-    desc:"Windturbinen auf See mit bis zu 15 MW Leistung – dreifache Leistung gegenüber Onshore. Höhere Volllaststunden (3.200–4.500 h/a), aber auch höhere Kosten durch Netzanbindung und Wartung auf See.",
+    desc:"Windturbinen auf See mit bis zu 15 MW Leistung. Höhere Volllaststunden als Onshore, aber auch höhere Kosten durch Netzanbindung und Wartung auf See.",
     source:"Leistung: Spickzettel; LCOE: Fraunhofer ISE 2024; CO₂: IPCC AR5 Median",
-    score_nachhaltigkeit:97, score_stabilitaet:45, score_wirtschaftlichkeit:70,
-  },
-  {
-    id:"biomasse", name:"Biomasse", icon:"🌿", type:"erzeugung",
-    leistung:"20–400 MW",
-    lcoe_min:8.4, lcoe_max:20.1, lcoe_unit:"ct/kWh", // Fraunhofer ISE 2024
-    co2_lifecycle:230, // IPCC AR5 median (high variance, 52–740)
-    volllaststunden:"5.000–7.000 h/a",
+    score_nachhaltigkeit:97, score_stabilitaet:45, score_wirtschaftlichkeit:70 },
+
+  { id:"biomasse",    name:"Biomasse",             icon:"🌿", type:"erzeugung",
+    leistung:"20–400 MW", lcoe_min:8.4, lcoe_max:20.1, lcoe_unit:"ct/kWh",
+    co2_lifecycle:230, volllaststunden:"5.000–7.000 h/a",
     flexibel:true, variabel:false, speicher:false,
-    desc:"Verwertet organische Materialien zur Energieerzeugung. Große Bandbreite bei CO₂ je nach Substrat und Nutzungspfad. Entscheidender Vorteil: steuerbar und dauerhaft verfügbar – eine der wenigen regelbaren EE-Quellen.",
+    desc:"Verwertet organische Materialien zur Energieerzeugung. Große CO₂-Bandbreite je nach Substrat. Entscheidender Vorteil: steuerbar und dauerhaft verfügbar – eine der wenigen regelbaren EE-Quellen.",
     source:"Spickzettel; LCOE: Fraunhofer ISE 2024; CO₂: IPCC AR5 (hohe Varianz)",
-    score_nachhaltigkeit:50, score_stabilitaet:85, score_wirtschaftlichkeit:45,
-  },
-  {
-    id:"wasserkraft", name:"Wasserkraft", icon:"💧", type:"erzeugung",
-    leistung:"bis 1.000 MW (Pumpspeicher)", // Spickzettel
-    lcoe_min:4.0, lcoe_max:12.0, lcoe_unit:"ct/kWh",
-    co2_lifecycle:24, // IPCC AR5 median
-    volllaststunden:"4.000–6.000 h/a",
+    score_nachhaltigkeit:50, score_stabilitaet:85, score_wirtschaftlichkeit:45 },
+
+  { id:"wasserkraft", name:"Wasserkraft",          icon:"💧", type:"erzeugung",
+    leistung:"bis 1.000 MW", lcoe_min:4.0, lcoe_max:12.0, lcoe_unit:"ct/kWh",
+    co2_lifecycle:24, volllaststunden:"4.000–6.000 h/a",
     flexibel:true, variabel:false, speicher:false,
-    desc:"Laufwasser- und Pumpspeicherkraftwerke mit bis zu 1.000 MW Leistung. Dauerhaft verfügbar und steuerbar. In Deutschland ist das Ausbaupotenzial allerdings weitgehend ausgeschöpft.",
+    desc:"Laufwasser- und Pumpspeicherkraftwerke mit bis zu 1.000 MW. Dauerhaft verfügbar und steuerbar. In Deutschland ist das Ausbaupotenzial allerdings weitgehend ausgeschöpft.",
     source:"Leistung: Spickzettel; CO₂: IPCC AR5 Median",
-    score_nachhaltigkeit:90, score_stabilitaet:90, score_wirtschaftlichkeit:80,
-  },
-  {
-    id:"gas", name:"Gaskraftwerk (GuD)", icon:"🔥", type:"erzeugung",
-    leistung:"bis 1.000 MW", // Spickzettel: fossile Kraftwerke
-    lcoe_min:11.0, lcoe_max:23.5, lcoe_unit:"ct/kWh", // Fraunhofer ISE 2024 (inkl. CO2-Preis)
-    co2_lifecycle:490, // IPCC AR5 median
-    volllaststunden:"2.000–6.000 h/a",
+    score_nachhaltigkeit:90, score_stabilitaet:90, score_wirtschaftlichkeit:80 },
+
+  { id:"gas",         name:"Gaskraftwerk (GuD)",   icon:"🔥", type:"erzeugung",
+    leistung:"bis 1.000 MW", lcoe_min:11.0, lcoe_max:23.5, lcoe_unit:"ct/kWh",
+    co2_lifecycle:490, volllaststunden:"2.000–6.000 h/a",
     flexibel:true, variabel:false, speicher:false,
-    desc:"Erdgas-GuD-Kraftwerke sind hochflexibel und gelten als Backup für Dunkelflauten. Die Grenzkosten sind durch Gaspreise und CO₂-Zertifikate hoch. Politisch umstritten: CDU/SPD setzen auf CCS, Grüne warnen vor fossilem Lock-In.",
+    desc:"Erdgas-GuD-Kraftwerke sind hochflexibel und gelten als Backup für Dunkelflauten. Grenzkosten durch Gaspreise und CO₂-Zertifikate hoch. Politisch umstritten: CDU/SPD setzen auf CCS, Grüne warnen vor fossilem Lock-In.",
     source:"Leistung: Spickzettel; LCOE: Fraunhofer ISE 2024 (inkl. CO₂); CO₂: IPCC AR5",
-    score_nachhaltigkeit:15, score_stabilitaet:95, score_wirtschaftlichkeit:40,
-  },
-  {
-    id:"geothermie", name:"Tiefengeothermie", icon:"🌋", type:"erzeugung",
-    leistung:"5–50 MW",
-    lcoe_min:10.0, lcoe_max:20.0, lcoe_unit:"ct/kWh",
-    co2_lifecycle:38, // IPCC AR5 median
-    volllaststunden:"7.000–8.000 h/a",
+    score_nachhaltigkeit:15, score_stabilitaet:95, score_wirtschaftlichkeit:40 },
+
+  { id:"geothermie",  name:"Tiefengeothermie",     icon:"🌋", type:"erzeugung",
+    leistung:"5–50 MW", lcoe_min:10.0, lcoe_max:20.0, lcoe_unit:"ct/kWh",
+    co2_lifecycle:38, volllaststunden:"7.000–8.000 h/a",
     flexibel:false, variabel:false, speicher:false,
     desc:"Nutzt Erdwärme aus bis zu 5 km Tiefe. Dauerhaft verfügbar mit sehr hohen Volllaststunden, aber hohe Investitionskosten und geologisches Risiko. Kann ganze Stadtviertel über Wärmenetze versorgen.",
     source:"Spickzettel (3°C/100m); CO₂: IPCC AR5 Median",
-    score_nachhaltigkeit:85, score_stabilitaet:90, score_wirtschaftlichkeit:45,
-  },
+    score_nachhaltigkeit:85, score_stabilitaet:90, score_wirtschaftlichkeit:45 },
 
-  // ── SPEICHER ──
-  {
-    id:"batterie", name:"Batteriespeicher", icon:"🔋", type:"speicher",
-    leistung:"1–500 MW",
-    lcoe_min:6.0, lcoe_max:22.5, lcoe_unit:"ct/kWh", // Fraunhofer ISE 2024 (PV+Batterie System)
-    co2_lifecycle:0, // Speicher selbst erzeugt keinen Strom
-    volllaststunden:"Stunden bis Tage",
+  { id:"batterie",    name:"Batteriespeicher",     icon:"🔋", type:"speicher",
+    leistung:"1–500 MW", lcoe_min:6.0, lcoe_max:22.5, lcoe_unit:"ct/kWh",
+    co2_lifecycle:0, volllaststunden:"Stunden bis Tage",
     flexibel:true, variabel:false, speicher:true,
-    desc:"Li-Ion Speicher für kurzfristige Schwankungen. Deutschland hat derzeit ~12 GW installiert; bis 2030 werden 50–100 GW benötigt. PV+Batterie-Systeme sind bereits günstiger als konventionelle Kraftwerke.",
+    desc:"Li-Ion Speicher für kurzfristige Schwankungen. DE hat ~12 GW installiert; bis 2030 werden 50–100 GW benötigt. PV+Batterie-Systeme sind bereits günstiger als konventionelle Kraftwerke.",
     source:"Kapazität: Spickzettel; LCOE: Fraunhofer ISE 2024 (System PV+Batterie)",
-    score_nachhaltigkeit:80, score_stabilitaet:80, score_wirtschaftlichkeit:55,
-  },
-  {
-    id:"pump", name:"Pumpspeicherkraftwerk", icon:"⛰️", type:"speicher",
-    leistung:"~1.000 MW", // Spickzettel
-    lcoe_min:5.0, lcoe_max:15.0, lcoe_unit:"ct/kWh",
-    co2_lifecycle:0,
-    volllaststunden:"4–12 Stunden",
-    flexibel:true, variabel:false, speicher:true,
-    desc:"Großspeicher mit ~1.000 MW Leistung. Installierte Pumpspeicherkapazität in DE: ~40 GWh. Nutzt Höhenunterschiede – Wasser wird hochgepumpt und bei Bedarf abgelassen. Ausbaupotenzial in DE begrenzt.",
-    source:"Leistung: Spickzettel; Kapazität: Fraunhofer ISE Halbjahresbericht 2024",
-    score_nachhaltigkeit:85, score_stabilitaet:85, score_wirtschaftlichkeit:70,
-  },
+    score_nachhaltigkeit:80, score_stabilitaet:80, score_wirtschaftlichkeit:55 },
 
-  // ── WÄRME ──
-  {
-    id:"waermepumpe", name:"Wärmepumpe", icon:"♨️", type:"waerme",
-    leistung:"5–50 kW",
-    lcoe_min:6.0, lcoe_max:14.0, lcoe_unit:"ct/kWh_th",
-    co2_lifecycle:0, // abhängig vom Strommix
-    volllaststunden:"1.800–2.400 h/a",
+  { id:"pump",        name:"Pumpspeicherkraftwerk",icon:"⛰️", type:"speicher",
+    leistung:"~1.000 MW", lcoe_min:5.0, lcoe_max:15.0, lcoe_unit:"ct/kWh",
+    co2_lifecycle:0, volllaststunden:"4–12 Stunden",
+    flexibel:true, variabel:false, speicher:true,
+    desc:"Großspeicher mit ~1.000 MW. Installierte Pumpspeicherkapazität in DE: ~40 GWh. Nutzt Höhenunterschiede – Wasser hochpumpen, bei Bedarf ablassen. Ausbaupotenzial in DE begrenzt.",
+    source:"Leistung: Spickzettel; Kapazität: Fraunhofer ISE Halbjahresbericht 2024",
+    score_nachhaltigkeit:85, score_stabilitaet:85, score_wirtschaftlichkeit:70 },
+
+  { id:"waermepumpe", name:"Wärmepumpe",           icon:"♨️", type:"waerme",
+    leistung:"5–50 kW", lcoe_min:6.0, lcoe_max:14.0, lcoe_unit:"ct/kWh_th",
+    co2_lifecycle:0, volllaststunden:"1.800–2.400 h/a",
     flexibel:true, variabel:false, speicher:false,
-    desc:"Schlüsseltechnologie der Wärmewende. Nutzt Umgebungswärme (Luft, Boden, Grundwasser) und erzeugt pro kWh Strom ca. 3–5 kWh Wärme. Voraussetzung: Antriebsstrom aus erneuerbaren Quellen. Über die Hälfte aller Heizungen laufen noch mit Gas.",
+    desc:"Schlüsseltechnologie der Wärmewende. Nutzt Umgebungswärme und erzeugt pro kWh Strom ca. 3–5 kWh Wärme. Voraussetzung: Antriebsstrom aus erneuerbaren Quellen. Über die Hälfte aller Heizungen laufen noch mit Gas.",
     source:"Spickzettel; COP-Werte: UBA",
-    score_nachhaltigkeit:90, score_stabilitaet:70, score_wirtschaftlichkeit:75,
-  },
-  {
-    id:"fernwaerme", name:"Fernwärme/KWK", icon:"🏠", type:"waerme",
-    leistung:"20–500 MW_th",
-    lcoe_min:5.0, lcoe_max:12.0, lcoe_unit:"ct/kWh_th",
-    co2_lifecycle:15, // KWK mit Erdgas, UBA
-    volllaststunden:"4.000–6.000 h/a",
+    score_nachhaltigkeit:90, score_stabilitaet:70, score_wirtschaftlichkeit:75 },
+
+  { id:"fernwaerme",  name:"Fernwärme / KWK",      icon:"🏠", type:"waerme",
+    leistung:"20–500 MW_th", lcoe_min:5.0, lcoe_max:12.0, lcoe_unit:"ct/kWh_th",
+    co2_lifecycle:15, volllaststunden:"4.000–6.000 h/a",
     flexibel:true, variabel:false, speicher:false,
-    desc:"Kraft-Wärme-Kopplung erzeugt gleichzeitig Strom und Wärme – mit hoher Gesamteffizienz. Fernwärmenetze verteilen die Wärme über isolierte Rohrleitungen. Besonders sinnvoll in dicht besiedelten Gebieten. Kann zunehmend mit EE gespeist werden.",
+    desc:"Kraft-Wärme-Kopplung erzeugt gleichzeitig Strom und Wärme mit hoher Effizienz. Fernwärmenetze verteilen die Wärme über isolierte Leitungen. Besonders sinnvoll in dicht besiedelten Gebieten.",
     source:"Spickzettel; KWK-Effizienz: KWKG / UBA",
-    score_nachhaltigkeit:65, score_stabilitaet:80, score_wirtschaftlichkeit:80,
-  },
-  {
-    id:"sanierung", name:"Serielles Sanieren", icon:"🏗️", type:"waerme",
-    leistung:"30–80% Einsparung",
-    lcoe_min:3.0, lcoe_max:8.0, lcoe_unit:"ct/kWh_th (vermieden)",
-    co2_lifecycle:-100, // negative: Einsparung
-    volllaststunden:"Dauerhaft",
+    score_nachhaltigkeit:65, score_stabilitaet:80, score_wirtschaftlichkeit:80 },
+
+  { id:"sanierung",   name:"Serielles Sanieren",   icon:"🏗️", type:"waerme",
+    leistung:"30–80% Einsparung", lcoe_min:3.0, lcoe_max:8.0, lcoe_unit:"ct/kWh_th",
+    co2_lifecycle:-100, volllaststunden:"Dauerhaft",
     flexibel:false, variabel:false, speicher:false,
-    desc:"Energetische Sanierung mit vorgefertigten Fassaden- und Dachelementen. Reduziert Wärmeverluste um 30–80%. Deutlich schnellere Montage als herkömmliche Sanierung durch hohen Vorfertigungsgrad. Die günstigste kWh ist die, die nicht gebraucht wird.",
+    desc:"Energetische Sanierung mit vorgefertigten Elementen. Reduziert Wärmeverluste um 30–80%. Schnellere Montage durch Vorfertigung. Die günstigste kWh ist die, die nicht gebraucht wird.",
     source:"Spickzettel; Einsparpotenziale: dena",
-    score_nachhaltigkeit:95, score_stabilitaet:60, score_wirtschaftlichkeit:85,
-  },
-  // ── SUFFIZIENZ ──
-  {
-    id:"suffizienz", name:"Suffizienz", icon:"♻️", type:"suffizienz",
-    leistung:"Verbrauchsreduktion",
-    lcoe_min:0, lcoe_max:0, lcoe_unit:"ct/kWh",
-    co2_lifecycle:-200, // placeholder: net negative through avoidance
-    volllaststunden:"Dauerhaft",
+    score_nachhaltigkeit:95, score_stabilitaet:60, score_wirtschaftlichkeit:85 },
+
+  { id:"suffizienz",  name:"Suffizienz",           icon:"♻️", type:"suffizienz",
+    leistung:"Verbrauchsreduktion", lcoe_min:0, lcoe_max:0, lcoe_unit:"ct/kWh",
+    co2_lifecycle:-200, volllaststunden:"Dauerhaft",
     flexibel:false, variabel:false, speicher:false,
-    desc:"Ressourcenverbrauch durch bewusstes Handeln reduzieren – mit weniger auskommen, ohne Lebensqualität zu mindern. Dimensionen: richtige Größe (Dimensional), Teilen (Cooperative), weniger Nutzen (Usage), angepasste Infrastruktur (Organisational). Braucht kollektive statt individuelle Lösungen.",
+    desc:"Ressourcenverbrauch durch bewusstes Handeln reduzieren – mit weniger auskommen, ohne Lebensqualität zu mindern. Dimensionen: Dimensional, Cooperative, Usage, Organisational. Braucht kollektive statt individuelle Lösungen.",
     source:"Spickzettel; Lage et al. 2023; Suffizienz-Dimensionen",
-    score_nachhaltigkeit:100, score_stabilitaet:50, score_wirtschaftlichkeit:100,
-  },
+    score_nachhaltigkeit:100, score_stabilitaet:50, score_wirtschaftlichkeit:100 },
 ];
 
 const TYPE_META = {
-  erzeugung: { label:"Erzeugung", color:"#22c55e", bg:"#0f1f14" },
-  speicher:  { label:"Speicher",  color:"#60a5fa", bg:"#0f141f" },
-  waerme:    { label:"Wärme",     color:"#fb923c", bg:"#1f160f" },
-  suffizienz:{ label:"Suffizienz",color:"#a78bfa", bg:"#1a0f2a" },
+  erzeugung:  { label:"Erzeugung",  color:"#e9b84a", bg:"#1c1508" },
+  speicher:   { label:"Speicher",   color:"#48c9e0", bg:"#051520" },
+  waerme:     { label:"Wärme",      color:"#f07848", bg:"#1c0d04" },
+  suffizienz: { label:"Suffizienz", color:"#9d7eef", bg:"#130d22" },
 };
 
 const MAX_DECK = 6;
-
-// ─── STATE ───────────────────────────────────────────────────────────────────
 let deck = [];
 let expandedCard = null;
 
@@ -372,10 +549,9 @@ function toggleExpand(id) {
   render();
 }
 
-// ─── SCORING ─────────────────────────────────────────────────────────────────
+/* ── SCORING ──────────────────────────────────────── */
 function computeScores() {
   if (deck.length === 0) return { total:0, nachhaltigkeit:0, stabilitaet:0, wirtschaftlichkeit:0, warnings:[] };
-
   const cards = deck.map(id => CARDS.find(c => c.id === id));
   const n = cards.length;
 
@@ -383,154 +559,184 @@ function computeScores() {
   let stab = cards.reduce((s,c) => s + c.score_stabilitaet, 0) / n;
   let wirt = cards.reduce((s,c) => s + c.score_wirtschaftlichkeit, 0) / n;
 
-  // Bonus for diversity
   const types = [...new Set(cards.map(c => c.type))];
-  const diversity = types.length;
-  if (diversity >= 3) { nach += 5; stab += 5; wirt += 5; }
-  if (diversity >= 4) { nach += 5; stab += 5; }
+  if (types.length >= 3) { nach += 5; stab += 5; wirt += 5; }
+  if (types.length >= 4) { nach += 5; stab += 5; }
 
-  // Bonus for speicher if variable sources exist
   const hasVariable = cards.some(c => c.variabel);
   const hasSpeicher = cards.some(c => c.speicher);
   const hasFlexible = cards.some(c => c.flexibel);
-  if (hasVariable && hasSpeicher) { stab += 15; }
-  if (hasVariable && hasFlexible) { stab += 10; }
+  if (hasVariable && hasSpeicher)  stab += 15;
+  if (hasVariable && hasFlexible)  stab += 10;
 
-  // Penalty: only variable, no backup
-  const allVariable = cards.filter(c => c.type === 'erzeugung').every(c => c.variabel);
-  const hasErzeugung = cards.some(c => c.type === 'erzeugung');
-  if (hasErzeugung && allVariable && !hasSpeicher && !hasFlexible) { stab -= 20; }
+  const eCards = cards.filter(c => c.type === 'erzeugung');
+  const hasErzeugung = eCards.length > 0;
+  if (hasErzeugung && eCards.every(c => c.variabel) && !hasSpeicher && !hasFlexible) stab -= 20;
+  if (cards.find(c => c.id === 'gas')) nach -= 10;
 
-  // Penalty: fossil heavy
-  const gasCard = cards.find(c => c.id === 'gas');
-  if (gasCard) { nach -= 10; }
-
-  // Cap
   nach = Math.min(100, Math.max(0, Math.round(nach)));
   stab = Math.min(100, Math.max(0, Math.round(stab)));
   wirt = Math.min(100, Math.max(0, Math.round(wirt)));
-
   const total = Math.round(nach * 0.4 + stab * 0.35 + wirt * 0.25);
 
-  // Warnings
   const warnings = [];
-  if (hasErzeugung && allVariable && !hasSpeicher) {
-    warnings.push({ icon:"⚠️", text:"Nur variable Erzeuger ohne Speicher – Dunkelflauten-Risiko! In DE werden bis 2030 50–100 GW Speicher benötigt.", color:"var(--amber)", bg:"var(--amber-bg)" });
-  }
-  if (gasCard && !cards.some(c => c.id !== 'gas' && c.type === 'erzeugung')) {
-    warnings.push({ icon:"🔥", text:"Nur fossile Erzeugung – hohe CO₂-Emissionen (~490 gCO₂eq/kWh Lifecycle). Risiko eines fossilen Lock-In.", color:"var(--red)", bg:"var(--red-bg)" });
-  }
-  if (!cards.some(c => c.type === 'waerme') && n >= 3) {
-    warnings.push({ icon:"💡", text:"Keine Wärmetechnologie gewählt. Wärme macht global >50% des Energieverbrauchs aus – die Wärmewende ist die größte ungelöste Aufgabe.", color:"var(--blue)", bg:"var(--blue-bg)" });
-  }
-  if (types.length >= 3 && hasSpeicher && hasVariable) {
-    warnings.push({ icon:"🌱", text:"Diverser Mix mit Speicherabsicherung – auf dem Weg zum 80%-EE-Ziel 2030!", color:"var(--green)", bg:"var(--green-bg)" });
-  }
-  if (cards.some(c => c.id === 'suffizienz')) {
-    warnings.push({ icon:"♻️", text:"Suffizienz im Mix! Die günstigste und sauberste Energie ist die, die gar nicht erst verbraucht wird.", color:"var(--purple)", bg:"#1a0f2a" });
-  }
+  const allVarE = hasErzeugung && eCards.every(c => c.variabel);
+  if (allVarE && !hasSpeicher)
+    warnings.push({ icon:"⚠️", text:"Nur variable Erzeuger ohne Speicher – Dunkelflauten-Risiko! Bis 2030 werden 50–100 GW Speicher benötigt.", color:"#e9b84a", bg:"#1c1508", bc:"#e9b84a30" });
+  if (cards.find(c => c.id === 'gas') && !cards.some(c => c.id !== 'gas' && c.type === 'erzeugung'))
+    warnings.push({ icon:"🔥", text:"Nur fossile Erzeugung – hohe CO₂-Emissionen (~490 g/kWh). Risiko eines fossilen Lock-In.", color:"#f06464", bg:"#1a0808", bc:"#f0646430" });
+  if (!cards.some(c => c.type === 'waerme') && n >= 3)
+    warnings.push({ icon:"💡", text:"Keine Wärmetechnologie – Wärme macht >50% des Energieverbrauchs aus. Die Wärmewende ist die größte ungelöste Aufgabe.", color:"#48c9e0", bg:"#051520", bc:"#48c9e030" });
+  if (types.length >= 3 && hasSpeicher && hasVariable)
+    warnings.push({ icon:"🌱", text:"Diverser Mix mit Speicherabsicherung – auf dem Weg zum 80%-EE-Ziel 2030!", color:"#45d48c", bg:"#051a10", bc:"#45d48c30" });
+  if (cards.some(c => c.id === 'suffizienz'))
+    warnings.push({ icon:"♻️", text:"Suffizienz im Mix! Die sauberste Energie ist die, die gar nicht erst verbraucht wird.", color:"#9d7eef", bg:"#130d22", bc:"#9d7eef30" });
 
   return { total, nachhaltigkeit:nach, stabilitaet:stab, wirtschaftlichkeit:wirt, warnings };
 }
 
-// ─── RENDER ──────────────────────────────────────────────────────────────────
+/* ── TRILEMMA SVG ─────────────────────────────────── */
+function trilemmaPoint(score, vx, vy, cx, cy) {
+  const t = score / 100;
+  return [cx + t * (vx - cx), cy + t * (vy - cy)];
+}
+function buildTrilemma(n, s, w) {
+  // Equilateral triangle: top=Nachhaltigkeit, bottom-right=Stabilität, bottom-left=Wirtschaftlichkeit
+  const cx = 60, cy = 63;
+  const vN = [60, 10], vS = [108, 93], vW = [12, 93];
+  const pN = trilemmaPoint(n, vN[0], vN[1], cx, cy);
+  const pS = trilemmaPoint(s, vS[0], vS[1], cx, cy);
+  const pW = trilemmaPoint(w, vW[0], vW[1], cx, cy);
+  const polyPoints = `${pN[0].toFixed(1)},${pN[1].toFixed(1)} ${pS[0].toFixed(1)},${pS[1].toFixed(1)} ${pW[0].toFixed(1)},${pW[1].toFixed(1)}`;
+  const hasData = n > 0 || s > 0 || w > 0;
+  return `
+<svg viewBox="0 0 120 104" width="106" height="92" style="display:block;">
+  <polygon points="60,10 108,93 12,93" fill="none" stroke="#1e2d46" stroke-width="1.2"/>
+  <polygon points="60,37 84,56 36,56" fill="none" stroke="#1e2d4680" stroke-width="0.6" stroke-dasharray="3,3"/>
+  <line x1="${cx}" y1="${cy}" x2="60" y2="10" stroke="#1e2d4680" stroke-width="0.6"/>
+  <line x1="${cx}" y1="${cy}" x2="108" y2="93" stroke="#1e2d4680" stroke-width="0.6"/>
+  <line x1="${cx}" y1="${cy}" x2="12" y2="93" stroke="#1e2d4680" stroke-width="0.6"/>
+  ${hasData ? `
+  <polygon points="${polyPoints}" fill="#45d48c14" stroke="#45d48c" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="${pN[0].toFixed(1)}" cy="${pN[1].toFixed(1)}" r="2.5" fill="#45d48c"/>
+  <circle cx="${pS[0].toFixed(1)}" cy="${pS[1].toFixed(1)}" r="2.5" fill="#48c9e0"/>
+  <circle cx="${pW[0].toFixed(1)}" cy="${pW[1].toFixed(1)}" r="2.5" fill="#e9b84a"/>
+  ` : ''}
+  <circle cx="60" cy="10" r="2" fill="#1e2d46" stroke="#45d48c" stroke-width="1.2"/>
+  <circle cx="108" cy="93" r="2" fill="#1e2d46" stroke="#48c9e0" stroke-width="1.2"/>
+  <circle cx="12" cy="93" r="2" fill="#1e2d46" stroke="#e9b84a" stroke-width="1.2"/>
+</svg>`;
+}
+
+/* ── CO2 CHIP PARAMS ─────────────────────────────── */
+function co2Params(co2) {
+  if (co2 < 0)   return { label:`${Math.abs(co2)} g gespart`, color:"#45d48c", bg:"#051a10" };
+  if (co2 === 0) return { label:"0 g direkt",                 color:"#45d48c", bg:"#051a10" };
+  if (co2 < 50)  return { label:`${co2} g`,                  color:"#45d48c", bg:"#051a10" };
+  if (co2 < 250) return { label:`${co2} g`,                  color:"#e9b84a", bg:"#1c1508" };
+  return               { label:`${co2} g`,                   color:"#f06464", bg:"#1a0808" };
+}
+
+/* ── RENDER ──────────────────────────────────────── */
 function render() {
   const scores = computeScores();
   const app = document.getElementById('app');
 
-  const scoreColor = scores.total >= 70 ? 'var(--green)' : scores.total >= 40 ? 'var(--amber)' : 'var(--red)';
+  const totalColor = scores.total >= 70 ? '#45d48c' : scores.total >= 40 ? '#e9b84a' : '#f06464';
+  const triSvg = buildTrilemma(scores.nachhaltigkeit, scores.stabilitaet, scores.wirtschaftlichkeit);
 
-  // Deck slots
+  /* Deck slots */
   let slotsHtml = '';
   for (let i = 0; i < MAX_DECK; i++) {
     if (i < deck.length) {
       const card = CARDS.find(c => c.id === deck[i]);
-      const tc = TYPE_META[card.type].color;
-      slotsHtml += `<div class="deck-slot filled" style="background:${TYPE_META[card.type].bg}; border-color:${tc}40;" onclick="removeFromDeck('${card.id}')">
+      const tm = TYPE_META[card.type];
+      slotsHtml += `<div class="deck-slot filled" style="background:${tm.bg}; border-color:${tm.color}50;" onclick="removeFromDeck('${card.id}')">
         <span class="slot-remove">×</span>
         <span class="slot-icon">${card.icon}</span>
         <span class="slot-name">${card.name}</span>
       </div>`;
     } else {
-      slotsHtml += `<div class="deck-slot empty"><span style="color:var(--text-muted);font-size:18px;">+</span></div>`;
+      slotsHtml += `<div class="deck-slot empty"></div>`;
     }
   }
 
-  // Warnings
-  let warningsHtml = scores.warnings.map(w =>
-    `<div class="warning" style="background:${w.bg}; color:${w.color}; border:1px solid ${w.color}20;">
-      <span class="warning-icon">${w.icon}</span><span>${w.text}</span>
+  /* Warnings */
+  const warningsHtml = scores.warnings.map(w =>
+    `<div class="warning" style="background:${w.bg}; color:${w.color}; border-color:${w.bc};">
+      <span class="warn-icon">${w.icon}</span><span>${w.text}</span>
     </div>`
   ).join('');
 
-  // Card sections
+  /* Cards */
   const sections = [
-    { type:'erzeugung', label:'Stromerzeugung' },
-    { type:'speicher', label:'Speicher' },
-    { type:'waerme', label:'Wärme & Effizienz' },
+    { type:'erzeugung',  label:'Stromerzeugung' },
+    { type:'speicher',   label:'Speicher' },
+    { type:'waerme',     label:'Wärme & Effizienz' },
     { type:'suffizienz', label:'Suffizienz' },
   ];
 
   let cardsHtml = '';
   for (const sec of sections) {
-    const sectionCards = CARDS.filter(c => c.type === sec.type);
     const tm = TYPE_META[sec.type];
-    cardsHtml += `<div class="section-label" style="color:${tm.color};">${sec.label}</div>`;
-    cardsHtml += `<div class="card-grid">`;
-    for (const card of sectionCards) {
+    cardsHtml += `
+      <div class="cat-header">
+        <div class="cat-line"></div>
+        <div class="cat-badge" style="color:${tm.color}; background:${tm.bg}; border-color:${tm.color}30;">${sec.label}</div>
+        <div class="cat-line"></div>
+      </div>
+      <div class="card-grid">`;
+
+    for (const card of CARDS.filter(c => c.type === sec.type)) {
       const inDeck = deck.includes(card.id);
       const isExpanded = expandedCard === card.id;
-      const tm = TYPE_META[card.type];
-
-      // CO2 display
-      let co2Label, co2Color, co2Bg;
-      if (card.co2_lifecycle < 0) { co2Label = `${Math.abs(card.co2_lifecycle)} g eingespart`; co2Color = 'var(--green)'; co2Bg = 'var(--green-bg)'; }
-      else if (card.co2_lifecycle === 0) { co2Label = '0 g direkt'; co2Color = 'var(--green)'; co2Bg = 'var(--green-bg)'; }
-      else if (card.co2_lifecycle < 50) { co2Label = `${card.co2_lifecycle} g`; co2Color = 'var(--green)'; co2Bg = 'var(--green-bg)'; }
-      else if (card.co2_lifecycle < 250) { co2Label = `${card.co2_lifecycle} g`; co2Color = 'var(--amber)'; co2Bg = 'var(--amber-bg)'; }
-      else { co2Label = `${card.co2_lifecycle} g`; co2Color = 'var(--red)'; co2Bg = 'var(--red-bg)'; }
+      const co2 = co2Params(card.co2_lifecycle);
+      const tm2 = TYPE_META[card.type];
 
       let detailHtml = '';
       if (isExpanded) {
-        detailHtml = `<div class="card-detail fade-up">
+        detailHtml = `<div class="card-detail">
           <p class="card-desc">${card.desc}</p>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-            <div style="background:var(--surface3);padding:10px;border-radius:8px;">
-              <div style="font-size:10px;color:var(--text-muted);">Leistung</div>
-              <div style="font-size:13px;font-weight:600;margin-top:2px;">${card.leistung}</div>
+          <div class="data-grid">
+            <div class="data-cell">
+              <div class="data-cell-label">Leistung</div>
+              <div class="data-cell-val">${card.leistung}</div>
             </div>
-            <div style="background:var(--surface3);padding:10px;border-radius:8px;">
-              <div style="font-size:10px;color:var(--text-muted);">Volllaststunden</div>
-              <div style="font-size:13px;font-weight:600;margin-top:2px;">${card.volllaststunden}</div>
+            <div class="data-cell">
+              <div class="data-cell-label">Volllaststunden</div>
+              <div class="data-cell-val">${card.volllaststunden}</div>
             </div>
-            <div style="background:var(--surface3);padding:10px;border-radius:8px;">
-              <div style="font-size:10px;color:var(--text-muted);">LCOE (2024)</div>
-              <div style="font-size:13px;font-weight:600;margin-top:2px;">${card.lcoe_min}–${card.lcoe_max} ${card.lcoe_unit}</div>
+            <div class="data-cell">
+              <div class="data-cell-label">LCOE 2024</div>
+              <div class="data-cell-val">${card.lcoe_min > 0 ? card.lcoe_min+'–'+card.lcoe_max+' '+card.lcoe_unit : 'keine Erzeugung'}</div>
             </div>
-            <div style="background:var(--surface3);padding:10px;border-radius:8px;">
-              <div style="font-size:10px;color:var(--text-muted);">CO₂ Lifecycle</div>
-              <div style="font-size:13px;font-weight:600;margin-top:2px;color:${co2Color};">${co2Label}/kWh</div>
+            <div class="data-cell">
+              <div class="data-cell-label">CO₂ Lifecycle</div>
+              <div class="data-cell-val" style="color:${co2.color};">${co2.label}/kWh</div>
             </div>
           </div>
-          <p class="card-source">📎 ${card.source}</p>
-          <button class="card-add-btn" onclick="event.stopPropagation(); addToDeck('${card.id}')" ${inDeck || deck.length >= MAX_DECK ? 'disabled' : ''}>
-            ${inDeck ? 'Bereits im Deck' : deck.length >= MAX_DECK ? 'Deck voll (max. 6)' : '+ Zum Energiemix hinzufügen'}
+          <div class="card-source">📎 ${card.source}</div>
+          <button class="add-btn" onclick="event.stopPropagation(); addToDeck('${card.id}')" ${inDeck || deck.length >= MAX_DECK ? 'disabled' : ''}>
+            ${inDeck ? 'Bereits im Energiemix' : deck.length >= MAX_DECK ? 'Mix voll (max. 6)' : '+ Zum Energiemix hinzufügen'}
           </button>
         </div>`;
       }
 
-      cardsHtml += `<div class="tech-card ${inDeck?'in-deck':''} ${isExpanded?'expanded':''}" onclick="toggleExpand('${card.id}')">
-        <div class="card-header">
-          <span class="card-icon">${card.icon}</span>
-          <span class="card-type" style="background:${tm.bg}; color:${tm.color}; border:1px solid ${tm.color}30;">${tm.label}</span>
-        </div>
-        <div class="card-name">${card.name}</div>
-        <div class="card-subtitle">${card.leistung} · ${card.lcoe_min > 0 ? card.lcoe_min+'–'+card.lcoe_max+' '+card.lcoe_unit : 'Keine Erzeugungskosten'}</div>
-        <div class="card-stats">
-          <span class="stat-chip" style="background:${co2Bg};color:${co2Color};">CO₂ ${co2Label}</span>
-          ${card.flexibel ? `<span class="stat-chip" style="background:var(--blue-bg);color:var(--blue);">steuerbar</span>` : ''}
-          ${card.variabel ? `<span class="stat-chip" style="background:#1f1a2a;color:var(--purple);">variabel</span>` : ''}
-          ${card.speicher ? `<span class="stat-chip" style="background:var(--blue-bg);color:var(--blue);">Speicher</span>` : ''}
+      cardsHtml += `<div class="tech-card ${inDeck?'in-deck':''} ${isExpanded?'expanded':''}" onclick="toggleExpand('${card.id}')" style="--card-color:${tm2.color};">
+        <div style="height:3px; background:${tm2.color}; opacity:${inDeck?0.2:1};"></div>
+        <div class="card-inner">
+          <div class="card-top">
+            <span class="card-icon">${card.icon}</span>
+            <span class="card-badge" style="color:${tm2.color}; background:${tm2.bg}; border-color:${tm2.color}30;">${tm2.label}</span>
+          </div>
+          <div class="card-name">${card.name}</div>
+          <div class="card-subtitle">${card.leistung}${card.lcoe_min > 0 ? ' · '+card.lcoe_min+'–'+card.lcoe_max+' '+card.lcoe_unit : ''}</div>
+          <div class="card-chips">
+            <span class="chip" style="background:${co2.bg}; color:${co2.color};">CO₂ ${co2.label}</span>
+            ${card.flexibel ? `<span class="chip" style="background:#051520; color:#48c9e0;">steuerbar</span>` : ''}
+            ${card.variabel ? `<span class="chip" style="background:#13082a; color:#9d7eef;">variabel</span>` : ''}
+            ${card.speicher ? `<span class="chip" style="background:#051520; color:#48c9e0;">Speicher</span>` : ''}
+          </div>
         </div>
         ${detailHtml}
       </div>`;
@@ -540,69 +746,81 @@ function render() {
 
   app.innerHTML = `
     <div class="header">
-      <div class="header-label">Interaktiver Deckbuilder</div>
-      <h1>Energiewende<br><em>Mixbaukasten</em></h1>
-      <p class="header-sub">Kombiniere Technologien zu deinem Energiemix.<br>Alle Daten aus Forschung und Praxis.</p>
+      <div class="header-eyebrow">Interaktiver Energieplaner</div>
+      <h1>Energiewende<span>Baukasten</span></h1>
+      <p class="header-sub">Kombiniere bis zu 6 Technologien zu deinem persönlichen Energiemix.<br>Alle Daten aus Forschung und Praxis.</p>
     </div>
 
     <div class="score-panel">
-      <div class="score-row">
-        <div>
-          <div class="score-main-label">Gesamtscore</div>
-          <div class="score-main" style="color:${deck.length > 0 ? scoreColor : 'var(--text-muted)'};">
-            ${deck.length > 0 ? scores.total : '–'}<span class="score-max">/100</span>
-          </div>
-        </div>
-        <div style="font-size:12px; color:var(--text-muted); text-align:right;">
-          ${deck.length}/${MAX_DECK} Karten<br>
-          <span style="font-size:10px;">Tippe Karte zum Entfernen</span>
+      <div class="trilemma-svg-wrap">
+        ${triSvg}
+        <div class="tri-labels">
+          <div class="tri-label-row"><span class="tri-dot" style="background:#45d48c;"></span>Nachhaltigkeit</div>
+          <div class="tri-label-row"><span class="tri-dot" style="background:#48c9e0;"></span>Stabilität</div>
+          <div class="tri-label-row"><span class="tri-dot" style="background:#e9b84a;"></span>Wirtschaftlichk.</div>
         </div>
       </div>
-      <div class="trilemma-bars">
-        <div class="tri-item">
-          <div class="tri-label"><span>Nachhaltigkeit</span><span class="tri-val" style="color:var(--green);">${scores.nachhaltigkeit}</span></div>
-          <div class="tri-track"><div class="tri-fill" style="width:${scores.nachhaltigkeit}%;background:var(--green);"></div></div>
+      <div class="score-right">
+        <div>
+          <div class="score-label">Gesamtscore</div>
+          <div class="score-total-row">
+            <div class="score-number" style="color:${deck.length > 0 ? totalColor : 'var(--text-muted)'};">${deck.length > 0 ? scores.total : '–'}</div>
+            <div class="score-denom">/100</div>
+          </div>
         </div>
-        <div class="tri-item">
-          <div class="tri-label"><span>Stabilität</span><span class="tri-val" style="color:var(--blue);">${scores.stabilitaet}</span></div>
-          <div class="tri-track"><div class="tri-fill" style="width:${scores.stabilitaet}%;background:var(--blue);"></div></div>
+        <div class="tri-bars">
+          <div class="tri-bar-row">
+            <div class="tri-bar-name">Nachh.</div>
+            <div class="tri-track"><div class="tri-fill" style="width:${scores.nachhaltigkeit}%; background:#45d48c;"></div></div>
+            <div class="tri-bar-val" style="color:#45d48c;">${scores.nachhaltigkeit}</div>
+          </div>
+          <div class="tri-bar-row">
+            <div class="tri-bar-name">Stab.</div>
+            <div class="tri-track"><div class="tri-fill" style="width:${scores.stabilitaet}%; background:#48c9e0;"></div></div>
+            <div class="tri-bar-val" style="color:#48c9e0;">${scores.stabilitaet}</div>
+          </div>
+          <div class="tri-bar-row">
+            <div class="tri-bar-name">Wirt.</div>
+            <div class="tri-track"><div class="tri-fill" style="width:${scores.wirtschaftlichkeit}%; background:#e9b84a;"></div></div>
+            <div class="tri-bar-val" style="color:#e9b84a;">${scores.wirtschaftlichkeit}</div>
+          </div>
         </div>
-        <div class="tri-item">
-          <div class="tri-label"><span>Wirtschaftlichk.</span><span class="tri-val" style="color:var(--amber);">${scores.wirtschaftlichkeit}</span></div>
-          <div class="tri-track"><div class="tri-fill" style="width:${scores.wirtschaftlichkeit}%;background:var(--amber);"></div></div>
-        </div>
+        <div class="deck-count">${deck.length} / ${MAX_DECK} Technologien · Karte tippen zum Entfernen</div>
       </div>
     </div>
 
-    <div class="deck-area">
-      <div class="deck-label">Dein Energiemix</div>
+    <div class="deck-section">
+      <div class="section-header">
+        <div class="section-eyebrow">Dein Energiemix</div>
+      </div>
       <div class="deck-slots">${slotsHtml}</div>
     </div>
 
-    ${warningsHtml}
+    <div class="warnings-area">${warningsHtml}</div>
 
     ${cardsHtml}
 
     <div class="info-box" style="margin-top:32px;">
-      <h3>📊 Woher kommen die Daten?</h3>
+      <div class="info-box-title">Datenquellen</div>
       <p>
         Alle Kennzahlen basieren auf dem <strong>Spickzettel Energiewende</strong> sowie wissenschaftlichen Quellen:
-        <strong>LCOE</strong> (Stromgestehungskosten): Fraunhofer ISE Studie Juli 2024.
-        <strong>CO₂ Lifecycle</strong>: IPCC AR5 Medianwerte für Lebenszyklusemissionen (gCO₂eq/kWh).
-        <strong>Leistung & Verfügbarkeit</strong>: Spickzettel (basierend auf Praxiswerten).
-        Das Scoring bildet das <strong>Energie-Trilemma</strong> ab: Nachhaltigkeit (40%), Stabilität (35%), Wirtschaftlichkeit (25%) – plus Boni für Diversität und Speicherabsicherung.
+        <strong>LCOE</strong>: Fraunhofer ISE Juli 2024.
+        <strong>CO₂ Lifecycle</strong>: IPCC AR5 Medianwerte (gCO₂eq/kWh).
+        <strong>Leistung & Verfügbarkeit</strong>: Spickzettel (Praxiswerte).
+        Das Scoring bildet das <strong>Energie-Trilemma</strong> ab: Nachhaltigkeit (40 %), Stabilität (35 %), Wirtschaftlichkeit (25 %) – plus Boni für Diversität und Speicherabsicherung.
       </p>
-      <p class="src">Fraunhofer ISE (2024): Stromgestehungskosten Erneuerbare Energien; IPCC (2014): AR5 WGIII Annex III; Spickzettel Energiewende</p>
+      <p class="src">Fraunhofer ISE (2024): Stromgestehungskosten; IPCC (2014): AR5 WGIII Annex III; Spickzettel Energiewende</p>
     </div>
 
     <div class="footer">
       Basierend auf dem Spickzettel Energiewende<br>
-      Daten: <a href="https://www.ise.fraunhofer.de" target="_blank">Fraunhofer ISE</a> · <a href="https://www.ipcc.ch" target="_blank">IPCC</a> · <a href="https://www.umweltbundesamt.de" target="_blank">UBA</a>
+      <a href="https://www.ise.fraunhofer.de" target="_blank">Fraunhofer ISE</a> &nbsp;·&nbsp;
+      <a href="https://www.ipcc.ch" target="_blank">IPCC</a> &nbsp;·&nbsp;
+      <a href="https://www.umweltbundesamt.de" target="_blank">UBA</a>
     </div>
   `;
 }
 
-// ─── INIT ────────────────────────────────────────────────────────────────────
 render();
 </script>
 </body>
